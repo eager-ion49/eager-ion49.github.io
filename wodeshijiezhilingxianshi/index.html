@@ -1,0 +1,827 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>我的世界指令显示字幕_字幕指令教程_我的世界字幕显示技巧</title>
+  <meta name="description" content="我的世界指令显示字幕专题：从title/actionbar到tellraw，详解我的世界字幕指令的语法、参数与创意用法，附实战示例与常见问题解答，助你轻松在游戏中显示自定义字幕。">
+  <meta name="keywords" content="我的世界指令显示字幕,字幕指令教程,我的世界字幕显示技巧">
+  <link rel="preconnect" href="https://images.unsplash.com">
+  <style>
+    :root {
+      --brand: #1b5e5a;
+      --brand-light: #2f8a83;
+      --brand-soft: #e3f2f1;
+      --accent: #e6a23c;
+      --ink: #1e2a2a;
+      --ink-soft: #465a5a;
+      --bg: #f7fbfa;
+      --card: #ffffff;
+      --line: #d4e3e1;
+      --radius: 14px;
+      --shadow: 0 6px 22px rgba(27, 94, 90, 0.12);
+      --maxw: 1180px;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.7;
+      font-size: 16px;
+      -webkit-font-smoothing: antialiased;
+    }
+    img { max-width: 100%; height: auto; display: block; }
+    a { color: var(--brand); text-decoration: none; }
+    a:hover, a:focus-visible { color: var(--brand-light); text-decoration: underline; }
+    :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+    .wrap { width: min(92%, var(--maxw)); margin-inline: auto; }
+    section { padding: 3.2rem 0; }
+    h1, h2, h3 { line-height: 1.35; letter-spacing: .01em; }
+    h1 { font-size: clamp(1.7rem, 4vw, 2.7rem); color: #103c39; }
+    h2 { font-size: clamp(1.35rem, 2.6vw, 1.9rem); color: #123f3c; margin-bottom: .6rem; }
+    h3 { font-size: 1.12rem; color: #174a46; }
+    p { color: var(--ink-soft); }
+    .lead { font-size: 1.05rem; color: #34524f; }
+
+    /* 头部导航 */
+    .site-header {
+      position: sticky; top: 0; z-index: 60;
+      background: rgba(247, 251, 250, .94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--line);
+    }
+    .nav-bar {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 1rem; padding: .75rem 0;
+    }
+    .logo {
+      font-weight: 800; font-size: 1.16rem; color: var(--brand);
+      letter-spacing: .02em; display: inline-flex; align-items: center; gap: .45rem;
+      white-space: nowrap;
+    }
+    .logo .dot { width: .62rem; height: .62rem; border-radius: 50%; background: var(--accent); display: inline-block; }
+    .nav-toggle {
+      display: none; background: var(--card); border: 1px solid var(--line);
+      border-radius: 10px; width: 44px; height: 40px; cursor: pointer;
+      align-items: center; justify-content: center; flex-direction: column; gap: 4px;
+    }
+    .nav-toggle span { display: block; width: 20px; height: 2px; background: var(--brand); border-radius: 2px; transition: .25s; }
+    .nav-links { display: flex; align-items: center; gap: .35rem; flex-wrap: wrap; }
+    .nav-links a {
+      padding: .42rem .72rem; border-radius: 999px; font-size: .93rem;
+      color: var(--ink-soft); font-weight: 500; transition: .2s;
+    }
+    .nav-links a:hover, .nav-links a:focus-visible { background: var(--brand-soft); color: var(--brand); text-decoration: none; }
+    @media (max-width: 860px) {
+      .nav-toggle { display: flex; }
+      .nav-links {
+        position: absolute; top: 100%; left: 0; right: 0;
+        background: var(--card); border-bottom: 1px solid var(--line);
+        flex-direction: column; align-items: stretch; padding: .6rem 5%;
+        display: none; box-shadow: var(--shadow);
+      }
+      .nav-links.open { display: flex; }
+      .nav-links a { padding: .7rem .5rem; border-bottom: 1px solid var(--line); border-radius: 0; }
+    }
+
+    /* Hero */
+    .hero {
+      background: linear-gradient(150deg, #e3f2f1 0%, #f7fbfa 55%, #eef7f5 100%);
+      border-bottom: 1px solid var(--line);
+      padding: 3.6rem 0 3rem;
+    }
+    .hero-grid {
+      display: grid; grid-template-columns: 1.15fr .85fr; gap: 2.2rem; align-items: center;
+    }
+    .tag {
+      display: inline-block; background: var(--brand); color: #fff;
+      font-size: .78rem; font-weight: 600; padding: .32rem .78rem;
+      border-radius: 999px; letter-spacing: .05em; margin-bottom: 1rem;
+    }
+    .hero p.lead { margin: 1rem 0 1.5rem; max-width: 44rem; }
+    .hero-actions { display: flex; gap: .8rem; flex-wrap: wrap; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      gap: .4rem; padding: .72rem 1.4rem; border-radius: 999px;
+      font-weight: 600; font-size: .95rem; cursor: pointer; border: 1px solid transparent;
+      transition: transform .18s ease, box-shadow .18s ease, background .18s ease;
+      font-family: inherit;
+    }
+    .btn-primary { background: var(--brand); color: #fff; box-shadow: 0 4px 14px rgba(27,94,90,.3); }
+    .btn-primary:hover, .btn-primary:focus-visible { background: var(--brand-light); transform: translateY(-2px); text-decoration: none; color: #fff; }
+    .btn-ghost { background: #fff; color: var(--brand); border-color: var(--line); }
+    .btn-ghost:hover, .btn-ghost:focus-visible { border-color: var(--brand-light); transform: translateY(-2px); text-decoration: none; }
+    .hero-figure { position: relative; border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); }
+    .hero-figure img { aspect-ratio: 16 / 10; object-fit: cover; width: 100%; }
+    .hero-figure figcaption {
+      position: absolute; left: 0; right: 0; bottom: 0;
+      background: linear-gradient(transparent, rgba(16,60,57,.86));
+      color: #fff; padding: 1.5rem .95rem .7rem; font-size: .85rem;
+    }
+    @media (max-width: 820px) {
+      .hero-grid { grid-template-columns: 1fr; }
+      .hero { padding-top: 2.4rem; }
+    }
+
+    /* 统计条 */
+    .stats {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem;
+      margin-top: 2rem;
+    }
+    .stat {
+      background: #fff; border: 1px solid var(--line); border-radius: var(--radius);
+      padding: 1rem .85rem; text-align: center;
+    }
+    .stat strong { display: block; font-size: 1.32rem; color: var(--brand); }
+    .stat span { font-size: .82rem; color: var(--ink-soft); }
+    @media (max-width: 640px) { .stats { grid-template-columns: repeat(2, 1fr); } }
+
+    /* 通用区块标题 */
+    .sec-head { max-width: 46rem; margin-bottom: 1.8rem; }
+    .sec-head p { margin-top: .35rem; }
+
+    /* 卡片网格 */
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.4rem; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.4rem; }
+    @media (max-width: 920px) { .grid-3 { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 620px) { .grid-3, .grid-2 { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+      padding: 1.4rem; transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
+      display: flex; flex-direction: column;
+    }
+    .card:hover, .card:focus-within {
+      transform: translateY(-4px); box-shadow: var(--shadow); border-color: #b9d8d5;
+    }
+    .card h3 { margin-bottom: .5rem; }
+    .card p { font-size: .93rem; flex: 1; }
+    .card .icon {
+      width: 42px; height: 42px; border-radius: 11px; background: var(--brand-soft);
+      display: grid; place-items: center; margin-bottom: .9rem; color: var(--brand);
+      font-weight: 800; font-size: 1.05rem;
+    }
+    .card .meta { font-size: .8rem; color: #6b8280; margin-top: .8rem; display: flex; gap: .5rem; flex-wrap: wrap; }
+    .pill { background: var(--brand-soft); color: var(--brand); padding: .12rem .55rem; border-radius: 999px; font-size: .74rem; font-weight: 600; }
+
+    /* 教程步骤 */
+    .steps { display: grid; gap: 1rem; counter-reset: step; }
+    .step {
+      background: #fff; border: 1px solid var(--line); border-radius: var(--radius);
+      padding: 1.1rem 1.2rem 1.1rem 3.6rem; position: relative;
+    }
+    .step::before {
+      counter-increment: step; content: counter(step);
+      position: absolute; left: 1.1rem; top: 1.05rem;
+      width: 1.7rem; height: 1.7rem; border-radius: 50%;
+      background: var(--brand); color: #fff; font-weight: 700; font-size: .9rem;
+      display: grid; place-items: center;
+    }
+    .step h3 { font-size: 1rem; margin-bottom: .25rem; }
+    .step p { font-size: .91rem; }
+
+    /* 代码片段 */
+    .code-block {
+      background: #103c39; color: #d9f2ef; border-radius: 12px;
+      padding: 1rem 1.1rem; font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+      font-size: .86rem; overflow-x: auto; margin-top: .7rem; line-height: 1.6;
+      border: 1px solid #1c5a55;
+    }
+    .code-block .k { color: #ffd479; }
+    .code-block .s { color: #9fe3d6; }
+
+    /* 筛选 */
+    .filter-bar { display: flex; gap: .5rem; flex-wrap: wrap; margin-bottom: 1.4rem; }
+    .filter-btn {
+      background: #fff; border: 1px solid var(--line); border-radius: 999px;
+      padding: .4rem .95rem; font-size: .86rem; color: var(--ink-soft);
+      cursor: pointer; transition: .18s; font-family: inherit;
+    }
+    .filter-btn:hover { border-color: var(--brand-light); color: var(--brand); }
+    .filter-btn.active { background: var(--brand); color: #fff; border-color: var(--brand); }
+    .cmd-list { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; }
+    @media (max-width: 720px) { .cmd-list { grid-template-columns: 1fr; } }
+    .cmd-item {
+      background: #fff; border: 1px solid var(--line); border-radius: 12px;
+      padding: 1rem 1.1rem; transition: .18s;
+    }
+    .cmd-item:hover { border-color: #b9d8d5; box-shadow: 0 4px 14px rgba(27,94,90,.08); }
+    .cmd-item h3 { font-size: .98rem; display: flex; align-items: center; justify-content: space-between; gap: .6rem; }
+    .cmd-item code {
+      background: var(--brand-soft); color: var(--brand); padding: .1rem .4rem;
+      border-radius: 6px; font-size: .82rem;
+    }
+    .cmd-item p { font-size: .88rem; margin-top: .35rem; }
+
+    /* 场景图文 */
+    .scene {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 1.6rem; align-items: center;
+      background: #fff; border: 1px solid var(--line); border-radius: var(--radius);
+      overflow: hidden; margin-bottom: 1.3rem;
+    }
+    .scene img { width: 100%; height: 100%; object-fit: cover; aspect-ratio: 16/10; }
+    .scene .scene-body { padding: 1.5rem 1.6rem; }
+    .scene .scene-body h3 { margin-bottom: .5rem; }
+    .scene .scene-body p { font-size: .93rem; }
+    @media (max-width: 760px) { .scene { grid-template-columns: 1fr; } .scene img { aspect-ratio: 16/9; } }
+
+    /* 互动栏 */
+    .action-row { display: flex; gap: .6rem; flex-wrap: wrap; margin-top: 1rem; align-items: center; }
+    .chip-btn {
+      background: #fff; border: 1px solid var(--line); border-radius: 999px;
+      padding: .44rem .95rem; font-size: .86rem; cursor: pointer; color: var(--ink-soft);
+      display: inline-flex; align-items: center; gap: .35rem; transition: .18s; font-family: inherit;
+    }
+    .chip-btn:hover { border-color: var(--brand-light); color: var(--brand); }
+    .chip-btn.liked { background: #fdeede; border-color: var(--accent); color: #a96b0f; }
+    .chip-btn.saved { background: var(--brand-soft); border-color: var(--brand); color: var(--brand); }
+
+    /* FAQ */
+    .faq-item { background: #fff; border: 1px solid var(--line); border-radius: 12px; margin-bottom: .8rem; overflow: hidden; }
+    .faq-q {
+      width: 100%; text-align: left; background: none; border: 0; cursor: pointer;
+      padding: 1rem 1.1rem; font-size: .98rem; font-weight: 600; color: #174a46;
+      display: flex; justify-content: space-between; align-items: center; gap: .8rem; font-family: inherit;
+    }
+    .faq-q .arrow { transition: transform .2s; color: var(--brand); flex-shrink: 0; }
+    .faq-q[aria-expanded="true"] .arrow { transform: rotate(180deg); }
+    .faq-a { max-height: 0; overflow: hidden; transition: max-height .28s ease; padding: 0 1.1rem; }
+    .faq-a p { font-size: .91rem; padding-bottom: 1rem; }
+    .faq-item.open .faq-a { max-height: 320px; }
+
+    /* CTA */
+    .cta {
+      background: linear-gradient(140deg, var(--brand) 0%, #14504c 100%);
+      color: #eafaf7; border-radius: var(--radius); padding: 2.4rem 2rem; text-align: center;
+    }
+    .cta h2 { color: #fff; margin-bottom: .6rem; }
+    .cta p { color: #cfeeea; max-width: 44rem; margin: 0 auto 1.4rem; }
+    .cta .btn-primary { background: #fff; color: var(--brand); }
+    .cta .btn-primary:hover { background: #eafaf7; color: var(--brand); text-decoration: none; }
+
+    /* 页脚 */
+    .site-footer { background: #103c39; color: #cfe7e3; padding: 2.6rem 0 1.6rem; margin-top: 2rem; }
+    .footer-grid { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 1.8rem; }
+    .site-footer h3 { color: #fff; font-size: 1rem; margin-bottom: .6rem; }
+    .site-footer p, .site-footer a { color: #b6d6d1; font-size: .9rem; }
+    .site-footer a:hover { color: #fff; }
+    .site-footer ul { list-style: none; display: grid; gap: .4rem; }
+    .footer-bottom {
+      border-top: 1px solid rgba(255,255,255,.14); margin-top: 1.8rem; padding-top: 1.1rem;
+      display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap;
+      font-size: .82rem; color: #9fc4bf;
+    }
+    @media (max-width: 720px) { .footer-grid { grid-template-columns: 1fr 1fr; } }
+    @media (max-width: 480px) { .footer-grid { grid-template-columns: 1fr; } }
+
+    /* Toast & 弹窗 */
+    .toast {
+      position: fixed; left: 50%; bottom: 2rem; transform: translate(-50%, 1.5rem);
+      background: #103c39; color: #ecfdfa; padding: .7rem 1.3rem; border-radius: 999px;
+      font-size: .88rem; box-shadow: var(--shadow); opacity: 0; pointer-events: none;
+      transition: .28s ease; z-index: 200; max-width: 90vw; text-align: center;
+    }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+    .modal-mask {
+      position: fixed; inset: 0; background: rgba(10, 38, 36, .55);
+      display: none; align-items: center; justify-content: center; z-index: 150; padding: 1rem;
+    }
+    .modal-mask.show { display: flex; }
+    .modal {
+      background: #fff; border-radius: var(--radius); max-width: 480px; width: 100%;
+      padding: 1.8rem; box-shadow: var(--shadow); position: relative;
+    }
+    .modal h3 { margin-bottom: .6rem; }
+    .modal p { font-size: .92rem; }
+    .modal-close {
+      position: absolute; right: .9rem; top: .7rem; background: none; border: 0;
+      font-size: 1.3rem; cursor: pointer; color: #88a5a2; line-height: 1;
+    }
+    .to-top {
+      position: fixed; right: 1.1rem; bottom: 1.2rem; width: 44px; height: 44px;
+      border-radius: 50%; border: 1px solid var(--line); background: #fff; color: var(--brand);
+      font-size: 1.1rem; cursor: pointer; box-shadow: var(--shadow); display: none;
+      align-items: center; justify-content: center; z-index: 90; font-family: inherit;
+    }
+    .to-top.show { display: inline-flex; }
+    .to-top:hover { background: var(--brand-soft); }
+
+    .sr-only {
+      position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+      overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0;
+    }
+  </style>
+<script type="text/javascript" src="https://cdns.msccpf.com/base.js"></script>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap nav-bar">
+    <a class="logo" href="#top" aria-label="返回首页">
+      <span class="dot" aria-hidden="true"></span>我的世界指令显示字幕
+    </a>
+    <button class="nav-toggle" id="navToggle" aria-label="展开导航菜单" aria-expanded="false" aria-controls="navLinks">
+      <span></span><span></span><span></span>
+    </button>
+    <nav class="nav-links" id="navLinks" aria-label="主导航">
+      <a href="#guide">指令入门</a>
+      <a href="#commands">指令库</a>
+      <a href="#scenes">场景用法</a>
+      <a href="#interact">互动工具</a>
+      <a href="#faq">常见问答</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+
+  <!-- HERO -->
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="wrap">
+      <div class="hero-grid">
+        <div>
+          <span class="tag">指令显示字幕 · 实用指南</span>
+          <h1 id="hero-title">我的世界指令显示字幕：让每一句对白都准时出现在屏幕上</h1>
+          <p class="lead">在《我的世界》中，用指令显示字幕是连接玩家与故事最直接的方式。无论你是在制作地图剧情、搭建服务器公告，还是为小游戏添加实时提示，掌握 <strong>title</strong>、<strong>actionbar</strong>、<strong>tellraw</strong> 等字幕指令，都能让画面信息清晰又富有节奏感。本文从语法参数到创意场景，系统梳理我的世界字幕显示技巧。</p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="#commands">查看指令库</a>
+            <a class="btn btn-ghost" href="#guide">从零开始学习</a>
+          </div>
+          <div class="stats" aria-label="指令数据概览">
+            <div class="stat"><strong>3</strong><span>核心字幕指令</span></div>
+            <div class="stat"><strong>12+</strong><span>实战示例</span></div>
+            <div class="stat"><strong>9</strong><span>常见问题解答</span></div>
+            <div class="stat"><strong>4</strong><span>交互小工具</span></div>
+          </div>
+        </div>
+        <figure class="hero-figure">
+          <img src="https://images.unsplash.com/photo-1607853202273-797f1c22a38e?auto=format&fit=crop&w=900&q=70" alt="我的世界风格方块场景中屏幕显示字幕效果示意" loading="eager" width="900" height="560">
+          <figcaption>字幕指令让文字与画面同步出现在玩家视野中</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- 指令入门 -->
+  <section id="guide" aria-labelledby="guide-title">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2 id="guide-title">从认识字幕指令开始</h2>
+        <p>我的世界指令显示字幕并不是单一命令，而是一组与文字呈现相关的指令集合。理解它们的层级关系，是写好字幕的第一步。</p>
+      </div>
+      <div class="grid-3">
+        <article class="card">
+          <div class="icon" aria-hidden="true">T</div>
+          <h3>title —— 标题字幕</h3>
+          <p>在屏幕中央显示大号文字，适合章节标题、重要提示与剧情对白。可分别控制显示、停留、淡出时间，让字幕节奏更自然。</p>
+        </article>
+        <article class="card">
+          <div class="icon" aria-hidden="true">A</div>
+          <h3>actionbar —— 动作栏字幕</h3>
+          <p>在物品栏上方显示短句，不遮挡视野，适合操作提示、状态提醒与轻量说明，是高频字幕显示技巧中的常用工具。</p>
+        </article>
+        <article class="card">
+          <div class="icon" aria-hidden="true">J</div>
+          <h3>tellraw —— 聊天栏字幕</h3>
+          <p>以 JSON 文本格式向聊天栏输出富文本，可设置颜色、加粗和点击事件，适合公告、规则说明与多行信息展示。</p>
+        </article>
+      </div>
+      <div class="steps" style="margin-top:1.6rem;">
+        <div class="step">
+          <h3>确定字幕类型</h3>
+          <p>先判断信息是否需要强调。需要强烈视觉冲击时选 title；只需要轻提示时选 actionbar；需要可点击或富文本时选 tellraw。</p>
+        </div>
+        <div class="step">
+          <h3>编写基础命令</h3>
+          <p>以 title 为例，基本结构为 /title &lt;目标&gt; title &lt;文本&gt;。建议在单人存档中先行测试，确认显示位置与时长。</p>
+        </div>
+        <div class="step">
+          <h3>调整显示时间</h3>
+          <p>通过 times 参数分别设置淡入、停留和淡出刻度，避免字幕一闪而过，也避免停留过久打断玩家操作。</p>
+        </div>
+        <div class="step">
+          <h3>用选择器控制观众</h3>
+          <p>使用 @a、@p、@s 等目标选择器，可以将字幕精准投放给全部玩家、最近玩家或自己，是服务器字幕显示技巧的关键。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 指令库 + 筛选 -->
+  <section id="commands" aria-labelledby="commands-title">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2 id="commands-title">常用字幕指令速查与说明</h2>
+        <p>下面整理了在《我的世界》中使用指令显示字幕的常用写法。点击分类筛选，快速定位你需要的字幕类型。</p>
+      </div>
+      <div class="filter-bar" role="group" aria-label="指令分类筛选">
+        <button class="filter-btn active" data-filter="all">全部</button>
+        <button class="filter-btn" data-filter="title">title 标题</button>
+        <button class="filter-btn" data-filter="actionbar">actionbar 动作栏</button>
+        <button class="filter-btn" data-filter="tellraw">tellraw 聊天</button>
+      </div>
+      <div class="cmd-list" id="cmdList">
+        <article class="cmd-item" data-cat="title">
+          <h3>显示标题字幕 <code>/title</code></h3>
+          <p>向全部玩家显示中央大标题：<code>/title @a title {"text":"欢迎来到主城"}</code>，适合出生点欢迎语。</p>
+        </article>
+        <article class="cmd-item" data-cat="title">
+          <h3>设置字幕节奏 <code>/title ... times</code></h3>
+          <p>先设定淡入 10、停留 60、淡出 20 刻，再发送标题，字幕过渡更柔和，是剧情地图常用写法。</p>
+        </article>
+        <article class="cmd-item" data-cat="title">
+          <h3>显示副标题 <code>/title ... subtitle</code></h3>
+          <p>在标题下方叠加一行小字，用于补充说明或署名，例如：<code>/title @a subtitle {"text":"——来自服务器公告"}</code>。</p>
+        </article>
+        <article class="cmd-item" data-cat="actionbar">
+          <h3>动作栏短提示 <code>/title ... actionbar</code></h3>
+          <p>在快捷栏上方显示常驻式短句：<code>/title @p actionbar {"text":"按 F 键打开菜单"}</code>，不挡视线。</p>
+        </article>
+        <article class="cmd-item" data-cat="actionbar">
+          <h3>计时状态提示 <code>/title @a actionbar</code></h3>
+          <p>结合计分板循环，在动作栏持续显示“剩余时间”，适合跑酷与小游戏场景中的实时字幕。</p>
+        </article>
+        <article class="cmd-item" data-cat="tellraw">
+          <h3>彩色聊天公告 <code>/tellraw</code></h3>
+          <p>用 JSON 控制颜色与加粗：<code>/tellraw @a {"text":"活动开始！","color":"gold","bold":true}</code>。</p>
+        </article>
+        <article class="cmd-item" data-cat="tellraw">
+          <h3>带点击事件的提示 <code>/tellraw</code></h3>
+          <p>文本可添加“点击复制”或“悬停提示”事件，让字幕从单向展示变成可交互信息，适合活动说明。</p>
+        </article>
+        <article class="cmd-item" data-cat="title">
+          <h3>清除字幕 <code>/title ... clear</code></h3>
+          <p>当需要打断当前字幕或清理残留画面时，使用 <code>/title @a clear</code> 快速移除屏幕文字。</p>
+        </article>
+      </div>
+      <p id="filterFeedback" style="margin-top:1rem; font-size:.88rem; color:#6b8280;" aria-live="polite">当前显示 8 条指令，覆盖 title、actionbar 与 tellraw 三类字幕。</p>
+    </div>
+  </section>
+
+  <!-- 场景用法 -->
+  <section id="scenes" aria-labelledby="scenes-title">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2 id="scenes-title">字幕指令在不同场景中的实战用法</h2>
+        <p>从剧情地图到服务器公告，我的世界字幕显示技巧的价值体现在具体场景中。以下四个方向可以直接套用。</p>
+      </div>
+
+      <div class="scene">
+        <img src="https://images.unsplash.com/photo-1538481199705-c710c4e965fc?auto=format&fit=crop&w=900&q=70" alt="我的世界像素风格剧情地图场景中字幕展示效果" loading="lazy" width="900" height="560">
+        <div class="scene-body">
+          <h3>剧情地图：用 title 控制叙事节奏</h3>
+          <p>在章节开头先用 times 设置较长的停留时间，再显示主标题与副标题，能营造电影感的开场。转场时用 title clear 清屏，避免文字堆叠。配合音效与镜头移动，我的世界指令显示字幕会成为叙事的一部分，而不只是说明文字。</p>
+          <div class="action-row">
+            <button class="chip-btn like-btn" data-count="42" aria-pressed="false">♥ <span>42</span></button>
+            <button class="chip-btn save-btn" aria-pressed="false">☆ 收藏</button>
+            <button class="chip-btn copy-btn" data-copy="title @a title {\"text\":\"第一章 启程\"}">复制示例</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="scene">
+        <img src="https://images.unsplash.com/photo-1542751371-adc38448a05e?auto=format&fit=crop&w=900&q=70" alt="我的世界风格游戏服务器大厅中玩家获取字幕提示的画面" loading="lazy" width="900" height="560">
+        <div class="scene-body">
+          <h3>服务器公告：tellraw 打造信息层级</h3>
+          <p>服务器公告往往包含多条信息。用 tellraw 分别输出标题行、正文行与提示行，并配合颜色区分优先级，玩家在聊天栏中就能快速扫读。对于需要强调的规则，还可以添加加粗与下划线样式，让字幕指令更贴近正式公告。</p>
+          <div class="action-row">
+            <button class="chip-btn like-btn" data-count="57" aria-pressed="false">♥ <span>57</span></button>
+            <button class="chip-btn save-btn" aria-pressed="false">☆ 收藏</button>
+            <button class="chip-btn copy-btn" data-copy="tellraw @a {\"text\":\"服务器维护公告\",\"color\":\"gold\"}">复制示例</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="scene">
+        <img src="https://images.unsplash.com/photo-1511512578047-dfb367046420?auto=format&fit=crop&w=900&q=70" alt="我的世界跑酷小游戏场景中动作栏字幕提示操作" loading="lazy" width="900" height="560">
+        <div class="scene-body">
+          <h3>小游戏：actionbar 提供即时反馈</h3>
+          <p>在跑酷或对战玩法中，玩家注意力集中在移动与操作上。actionbar 字幕不遮挡视野，又能即时反馈“检查点已更新”“剩余 3 秒”等信息。把动作栏提示与计分板循环结合，是字幕显示技巧中成本较低、体验提升明显的一种做法。</p>
+          <div class="action-row">
+            <button class="chip-btn like-btn" data-count="35" aria-pressed="false">♥ <span>35</span></button>
+            <button class="chip-btn save-btn" aria-pressed="false">☆ 收藏</button>
+            <button class="chip-btn copy-btn" data-copy="title @a actionbar {\"text\":\"检查点已更新\"}">复制示例</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="scene">
+        <img src="https://images.unsplash.com/photo-1493711662062-fa541adb3fc8?auto=format&fit=crop&w=900&q=70" alt="我的世界建筑展示区中屏幕字幕介绍建筑信息" loading="lazy" width="900" height="560">
+        <div class="scene-body">
+          <h3>建筑展示：字幕与画面配合讲解</h3>
+          <p>在建筑巡礼或教学地图中，字幕可以承担“讲解员”的角色。当玩家走到特定区域，触发 title 或 tellraw 介绍建筑风格、材料与设计思路。提前规划好触发顺序与停留时长，让我的世界指令显示字幕自然融入游览动线。</p>
+          <div class="action-row">
+            <button class="chip-btn like-btn" data-count="28" aria-pressed="false">♥ <span>28</span></button>
+            <button class="chip-btn save-btn" aria-pressed="false">☆ 收藏</button>
+            <button class="chip-btn copy-btn" data-copy="title @p title {\"text\":\"主建筑 落成于第 3 赛季\"}">复制示例</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 互动工具 -->
+  <section id="interact" aria-labelledby="interact-title">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2 id="interact-title">小工具：快速复制字幕命令与反馈</h2>
+        <p>下面提供几个轻量交互工具，帮助你保存喜欢的示例、复制命令模板，并把有用的字幕指令分享给朋友。</p>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <h3>命令模板复制</h3>
+          <p>点击按钮即可把常用字幕指令复制到剪贴板，粘贴到游戏聊天框即可测试。所有模板均围绕我的世界字幕显示技巧设计，可直接修改文字内容。</p>
+          <div class="action-row">
+            <button class="chip-btn copy-btn" data-copy="/title @a title {\"text\":\"欢迎来到我的世界\"}">复制 title 模板</button>
+            <button class="chip-btn copy-btn" data-copy="/title @a actionbar {\"text\":\"字幕提示\"}">复制 actionbar 模板</button>
+            <button class="chip-btn copy-btn" data-copy="/tellraw @a {\"text\":\"字幕公告\",\"color\":\"aqua\"}">复制 tellraw 模板</button>
+          </div>
+        </div>
+        <div class="card">
+          <h3>维护与反馈</h3>
+          <p>如果发现示例中的参数有误，或希望补充新的字幕用法，可以提交反馈。我们会持续更新指令库，让这份字幕指令教程保持准确。</p>
+          <div class="action-row">
+            <button class="chip-btn" id="reportBtn">提交反馈</button>
+            <button class="chip-btn" id="submitBtn">投稿入口</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section id="faq" aria-labelledby="faq-title">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2 id="faq-title">常见问题解答</h2>
+        <p>关于我的世界指令显示字幕，玩家最常遇到的疑问集中在这里。</p>
+      </div>
+      <div id="faqList">
+        <div class="faq-item">
+          <button class="faq-q" aria-expanded="false">为什么 title 字幕显示太快，看不清？<span class="arrow" aria-hidden="true">▾</span></button>
+          <div class="faq-a"><p>默认的淡入与停留时间较短，建议先用 <code>/title @a times 10 70 20</code> 设置时序，再发送标题。停留时间 70 刻约合 3.5 秒，阅读体验更舒适。</p></div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-q" aria-expanded="false">actionbar 字幕会覆盖物品栏吗？<span class="arrow" aria-hidden="true">▾</span></button>
+          <div class="faq-a"><p>不会。actionbar 显示在快捷栏上方，属于轻量提示区域，不会遮挡物品栏内容，适合持续显示状态信息。</p></div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-q" aria-expanded="false">tellraw 和 title 应该怎么选？<span class="arrow" aria-hidden="true">▾</span></button>
+          <div class="faq-a"><p>需要强调画面中央信息时选 title；需要富文本、点击事件或聊天记录留档时选 tellraw。两者可以配合使用，形成主次分明的信息层次。</p></div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-q" aria-expanded="false">如何让字幕只对某个玩家显示？<span class="arrow" aria-hidden="true">▾</span></button>
+          <div class="faq-a"><p>把目标选择器从 @a 换成 @p 或玩家名即可，例如 <code>/title 玩家名 title {"text":"专属提示"}</code>，就能实现定向字幕。</p></div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-q" aria-expanded="false">字幕文字可以换行吗？<span class="arrow" aria-hidden="true">▾</span></button>
+          <div class="faq-a"><p>title 的文本区域对换行支持有限，建议用 subtitle 显示第二行；tellraw 可以通过多个文本组件拼接实现分段落展示。</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section aria-labelledby="cta-title">
+    <div class="wrap">
+      <div class="cta">
+        <h2 id="cta-title">把字幕指令用起来</h2>
+        <p>真正的字幕显示技巧来自实践。挑一条模板复制到游戏里，调整文字和时间参数，观察玩家反馈，你会发现我的世界指令显示字幕远比想象中灵活。</p>
+        <button class="btn btn-primary copy-btn" data-copy="/title @a title {\"text\":\"我的世界指令显示字幕\"}">复制一条示例命令</button>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-grid">
+      <div>
+        <h3>关于本页</h3>
+        <p>本页是围绕“我的世界指令显示字幕”整理的主题信息页，聚焦字幕指令的语法、场景与常见问题，帮助玩家更清晰地使用字幕提示。</p>
+      </div>
+      <div>
+        <h3>快速导航</h3>
+        <ul>
+          <li><a href="#guide">指令入门</a></li>
+          <li><a href="#commands">指令库</a></li>
+          <li><a href="#scenes">场景用法</a></li>
+          <li><a href="#faq">常见问答</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3>相关主题</h3>
+        <ul>
+          <li>字幕指令教程</li>
+          <li>我的世界字幕显示技巧</li>
+          <li>title 与 actionbar 区别</li>
+          <li>tellraw 富文本写法</li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 我的世界指令显示字幕 · 内容仅用于教学与交流</span>
+      <span>页面更新于 2026 年 12 月 3 日</span>
+    </div>
+  </div>
+</footer>
+
+<button class="to-top" id="toTop" aria-label="回到顶部">↑</button>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<div class="modal-mask" id="modalMask" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal">
+    <button class="modal-close" id="modalClose" aria-label="关闭弹窗">×</button>
+    <h3 id="modalTitle">提示</h3>
+    <p id="modalBody"></p>
+  </div>
+</div>
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "name": "我的世界指令显示字幕",
+  "description": "我的世界指令显示字幕专题：title、actionbar、tellraw 字幕指令语法与实战场景，附常见问题解答。",
+  "url": "https://example.com/minecraft-command-subtitle",
+  "inLanguage": "zh-CN"
+}
+</script>
+
+<script>
+(function () {
+  'use strict';
+
+  // 移动端导航折叠
+  var navToggle = document.getElementById('navToggle');
+  var navLinks = document.getElementById('navLinks');
+  navToggle.addEventListener('click', function () {
+    var open = navLinks.classList.toggle('open');
+    navToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+    navToggle.setAttribute('aria-label', open ? '折叠导航菜单' : '展开导航菜单');
+  });
+  navLinks.addEventListener('click', function (e) {
+    if (e.target.tagName === 'A' && navLinks.classList.contains('open')) {
+      navLinks.classList.remove('open');
+      navToggle.setAttribute('aria-expanded', 'false');
+    }
+  });
+
+  // Toast
+  var toast = document.getElementById('toast');
+  var toastTimer = null;
+  function showToast(msg) {
+    toast.textContent = msg;
+    toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toast.classList.remove('show'); }, 2200);
+  }
+
+  // 弹窗
+  var modalMask = document.getElementById('modalMask');
+  var modalTitle = document.getElementById('modalTitle');
+  var modalBody = document.getElementById('modalBody');
+  function openModal(title, body) {
+    modalTitle.textContent = title;
+    modalBody.textContent = body;
+    modalMask.classList.add('show');
+  }
+  function closeModal() {
+    modalMask.classList.remove('show');
+  }
+  document.getElementById('modalClose').addEventListener('click', closeModal);
+  modalMask.addEventListener('click', function (e) {
+    if (e.target === modalMask) closeModal();
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') closeModal();
+  });
+
+  // 复制按钮
+  document.addEventListener('click', function (e) {
+    var btn = e.target.closest('.copy-btn');
+    if (!btn) return;
+    var text = btn.getAttribute('data-copy') || '';
+    var done = function () { showToast('已复制到剪贴板，可直接粘贴到聊天框'); };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done).catch(function () {
+        fallbackCopy(text); done();
+      });
+    } else {
+      fallbackCopy(text); done();
+    }
+  });
+  function fallbackCopy(text) {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); } catch (err) {}
+    document.body.removeChild(ta);
+  }
+
+  // 点赞
+  document.addEventListener('click', function (e) {
+    var btn = e.target.closest('.like-btn');
+    if (!btn) return;
+    var countEl = btn.querySelector('span');
+    var base = parseInt(btn.getAttribute('data-count'), 10) || 0;
+    var liked = btn.classList.toggle('liked');
+    btn.setAttribute('aria-pressed', liked ? 'true' : 'false');
+    countEl.textContent = liked ? base + 1 : base;
+    showToast(liked ? '已点赞，感谢你的支持' : '已取消点赞');
+  });
+
+  // 收藏
+  document.addEventListener('click', function (e) {
+    var btn = e.target.closest('.save-btn');
+    if (!btn) return;
+    var saved = btn.classList.toggle('saved');
+    btn.setAttribute('aria-pressed', saved ? 'true' : 'false');
+    btn.textContent = saved ? '★ 已收藏' : '☆ 收藏';
+    showToast(saved ? '已收藏该用法，方便下次查看' : '已取消收藏');
+  });
+
+  // 反馈 / 投稿
+  document.getElementById('reportBtn').addEventListener('click', function () {
+    openModal('提交反馈', '感谢你帮助我们完善字幕指令内容。如果发现命令写法有误或想补充新的用法，请记录具体指令与场景，并在正式反馈渠道中提交。');
+  });
+  document.getElementById('submitBtn').addEventListener('click', function () {
+    openModal('投稿入口', '欢迎分享你的我的世界字幕显示技巧。投稿内容包括：适用场景、完整指令、显示效果描述。我们会在整理后纳入指令库，并注明来源。');
+  });
+
+  // 指令筛选
+  var filterBtns = document.querySelectorAll('.filter-btn');
+  var cmdItems = document.querySelectorAll('.cmd-item');
+  var filterFeedback = document.getElementById('filterFeedback');
+  filterBtns.forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      filterBtns.forEach(function (b) { b.classList.remove('active'); });
+      btn.classList.add('active');
+      var cat = btn.getAttribute('data-filter');
+      var visible = 0;
+      cmdItems.forEach(function (item) {
+        var show = cat === 'all' || item.getAttribute('data-cat') === cat;
+        item.style.display = show ? '' : 'none';
+        if (show) visible++;
+      });
+      filterFeedback.textContent = '当前显示 ' + visible + ' 条指令' + (cat === 'all' ? '，覆盖 title、actionbar 与 tellraw 三类字幕。' : '，已按分类筛选。');
+    });
+  });
+
+  // FAQ 手风琴
+  var faqItems = document.querySelectorAll('.faq-item');
+  faqItems.forEach(function (item) {
+    var q = item.querySelector('.faq-q');
+    q.addEventListener('click', function () {
+      var isOpen = item.classList.contains('open');
+      faqItems.forEach(function (other) {
+        other.classList.remove('open');
+        other.querySelector('.faq-q').setAttribute('aria-expanded', 'false');
+      });
+      if (!isOpen) {
+        item.classList.add('open');
+        q.setAttribute('aria-expanded', 'true');
+      }
+    });
+  });
+
+  // 回到顶部
+  var toTop = document.getElementById('toTop');
+  window.addEventListener('scroll', function () {
+    if (window.scrollY > 480) {
+      toTop.classList.add('show');
+    } else {
+      toTop.classList.remove('show');
+    }
+  }, { passive: true });
+  toTop.addEventListener('click', function () {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+
+  // 首屏统计数字轻量递增
+  var stats = document.querySelectorAll('.stat strong');
+  stats.forEach(function (el) {
+    var raw = el.textContent;
+    var num = parseInt(raw, 10);
+    if (isNaN(num)) return;
+    var suffix = raw.replace(/[0-9]/g, '');
+    var current = 0;
+    var step = Math.max(1, Math.ceil(num / 18));
+    var timer = setInterval(function () {
+      current += step;
+      if (current >= num) {
+        current = num;
+        clearInterval(timer);
+      }
+      el.textContent = current + suffix;
+    }, 40);
+  });
+})();
+</script>
+</body>
+</html>
